@@ -3,6 +3,7 @@ import '../services/auth_service.dart';
 import '../widgets/input_field.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/demo_credentials_card.dart';
+import 'add_expense_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -40,14 +41,11 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _loading = false);
 
     if (success) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login successful! Welcome to GharKharcha 🏠'),
-          backgroundColor: Color(0xFF2E7D32),
-          behavior: SnackBarBehavior.floating,
-        ),
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const AddExpensePage()),
       );
-      // TODO: Navigator.pushReplacementNamed(context, '/dashboard');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -75,12 +73,10 @@ class _LoginPageState extends State<LoginPage> {
                 children: [
                   const SizedBox(height: 48),
 
-                  // ── Logo ──────────────────────────────────────────────
                   _LogoBadge(),
 
                   const SizedBox(height: 32),
 
-                  // ── Heading ───────────────────────────────────────────
                   const Text(
                     'Welcome back',
                     style: TextStyle(
@@ -103,12 +99,10 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 36),
 
-                  // ── Demo credentials card ─────────────────────────────
                   const DemoCredentialsCard(),
 
                   const SizedBox(height: 28),
 
-                  // ── Email field ───────────────────────────────────────
                   InputField(
                     label: 'Email Address',
                     hint: 'Enter your email',
@@ -125,7 +119,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // ── Password field ────────────────────────────────────
                   InputField(
                     label: 'Password',
                     hint: 'Enter your password',
@@ -141,12 +134,10 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 10),
 
-                  // ── Forgot password ───────────────────────────────────
                   Align(
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: () {
-                        // TODO: navigate to forgot-password page
                       },
                       style: TextButton.styleFrom(
                         foregroundColor: const Color(0xFF2E7D32),
@@ -163,7 +154,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 24),
 
-                  // ── Login button ──────────────────────────────────────
                   PrimaryButton(
                     label: 'Sign In',
                     onPressed: _handleLogin,
@@ -172,7 +162,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 28),
 
-                  // ── Divider ───────────────────────────────────────────
                   Row(
                     children: [
                       const Expanded(child: Divider(color: Color(0xFFE0E0E0))),
@@ -193,7 +182,6 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // ── Register link ─────────────────────────────────────
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -203,7 +191,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          // TODO: navigate to register page
                         },
                         child: const Text(
                           'Sign Up',
@@ -228,7 +215,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 }
 
-// ── Logo badge widget ─────────────────────────────────────────────────────────
 class _LogoBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

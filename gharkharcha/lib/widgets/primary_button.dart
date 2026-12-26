@@ -20,7 +20,7 @@ class PrimaryButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2E7D32), // deep green
+          backgroundColor: const Color(0xFF2E7D32),
           foregroundColor: Colors.white,
           disabledBackgroundColor: const Color(0xFF2E7D32).withValues(alpha: 0.6),
           shape: RoundedRectangleBorder(

@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
-import 'pages/login_page.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:provider/provider.dart';
 
-void main() {
+import 'providers/auth_provider.dart';
+import 'providers/expense_provider.dart';
+import 'providers/household_provider.dart';
+import 'providers/insight_provider.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/home/home_shell.dart';
+import 'theme/app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await dotenv.load(fileName: '.env');
+  } catch (_) {}
   runApp(const GharKharchaApp());
 }
 
@@ -10,18 +23,50 @@ class GharKharchaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'GharKharcha',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E7D32),
-          brightness: Brightness.light,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider()..restoreSession(),
         ),
-        fontFamily: 'Roboto',
+        ChangeNotifierProvider(
+          create: (ctx) => ExpenseProvider(
+            tokenProvider: () async => ctx.read<AuthProvider>().accessToken,
+          )..initialLoad(),
+        ),
+        ChangeNotifierProvider(
+          create: (ctx) => HouseholdProvider(
+            tokenProvider: () async => ctx.read<AuthProvider>().accessToken,
+          )..loadAll(),
+        ),
+        ChangeNotifierProvider(
+          create: (ctx) => InsightProvider(
+            tokenProvider: () async => ctx.read<AuthProvider>().accessToken,
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'GharKharcha',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        home: const _AuthGate(),
       ),
-      home: const LoginPage(),
     );
+  }
+}
+
+class _AuthGate extends StatelessWidget {
+  const _AuthGate();
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    if (auth.isLoading && !auth.isAuthenticated && auth.error == null && auth.accessToken == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    return auth.isAuthenticated ? const HomeShell() : const LoginScreen();
   }
 }
