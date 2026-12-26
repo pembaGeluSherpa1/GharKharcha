@@ -18,14 +18,12 @@ from app.schemas.expense import (
 router = APIRouter(tags=["expenses"])
 
 
-# ── GET /categories ───────────────────────────────────────────────────────────
 
 @router.get("/categories", response_model=list[CategoryOut])
 def list_categories(db: Session = Depends(get_db)):
     return db.query(Category).order_by(Category.id).all()
 
 
-# ── POST /expenses/personal ───────────────────────────────────────────────────
 
 @router.post(
     "/expenses/personal",
@@ -56,7 +54,6 @@ def create_personal_expense(
     return expense
 
 
-# ── GET /expenses/personal ────────────────────────────────────────────────────
 
 @router.get("/expenses/personal", response_model=list[PersonalExpenseOut])
 def list_personal_expenses(
@@ -81,7 +78,6 @@ def list_personal_expenses(
     return q.order_by(Expense.expense_date.desc(), Expense.id.desc()).offset(offset).limit(limit).all()
 
 
-# ── GET /expenses/personal/{id} ───────────────────────────────────────────────
 
 @router.get("/expenses/personal/{expense_id}", response_model=PersonalExpenseOut)
 def get_personal_expense(
@@ -93,7 +89,6 @@ def get_personal_expense(
     return expense
 
 
-# ── PATCH /expenses/personal/{id} ────────────────────────────────────────────
 
 @router.patch("/expenses/personal/{expense_id}", response_model=PersonalExpenseOut)
 def update_personal_expense(
@@ -118,7 +113,6 @@ def update_personal_expense(
     return expense
 
 
-# ── DELETE /expenses/personal/{id} ───────────────────────────────────────────
 
 @router.delete("/expenses/personal/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_personal_expense(
@@ -131,7 +125,6 @@ def delete_personal_expense(
     db.commit()
 
 
-# ── Private helper ────────────────────────────────────────────────────────────
 
 def _get_own_expense_or_error(expense_id: int, current_user: User, db: Session) -> Expense:
     """

@@ -34,12 +34,9 @@ class DecisionTreeRegressor:
     def __init__(self, max_depth=10, min_samples_split=2, max_features=None):
         self.max_depth        = max_depth
         self.min_samples_split = min_samples_split
-        # max_features: how many features to consider at each split.
-        # Used by RandomForest to inject randomness (feature bagging).
         self.max_features     = max_features
         self.root             = None
 
-    # ── Training ──────────────────────────────────────────────────────────────
 
     def fit(self, X, y):
         X = np.array(X, dtype=float)
@@ -52,11 +49,9 @@ class DecisionTreeRegressor:
 
         feature_idx, threshold = self._best_split(X, y)
 
-        # No beneficial split found
         if feature_idx is None:
             return Node(value=float(np.mean(y)))
 
-        # ── Partition and recurse ─────────────────────────────────────────────
         left_mask  = X[:, feature_idx] <= threshold
         right_mask = ~left_mask
 
@@ -68,15 +63,10 @@ class DecisionTreeRegressor:
 
         return Node(feature=feature_idx, threshold=threshold, left=left, right=right)
 
-    # ── Best Split ────────────────────────────────────────────────────────────
-    # Scan every candidate threshold for each (sampled) feature.
-    # Pick the one with the highest variance reduction.
 
     def _best_split(self, X, y):
         n_features = X.shape[1]
 
-        # Feature sampling — when max_features < n_features this is the
-        # randomness that makes each tree in the forest different.
         if self.max_features and self.max_features < n_features:
             features = np.random.choice(n_features, self.max_features, replace=False)
         else:
@@ -102,7 +92,6 @@ class DecisionTreeRegressor:
 
         return best_feature, best_threshold
 
-    # ── Prediction ────────────────────────────────────────────────────────────
 
     def predict(self, X):
         X = np.array(X, dtype=float)

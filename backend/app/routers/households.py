@@ -19,7 +19,6 @@ from app.schemas.household import (
 router = APIRouter(prefix="/households", tags=["households"])
 
 
-# ── Internal helpers ──────────────────────────────────────────────────────────
 
 def _get_household_or_404(household_id: uuid.UUID, db: Session) -> Household:
     hh = db.get(Household, household_id)
@@ -62,7 +61,6 @@ def _member_out(m: HouseholdMember) -> MemberOut:
     )
 
 
-# ── POST /households — create household ──────────────────────────────────────
 
 @router.post("", response_model=HouseholdOut, status_code=status.HTTP_201_CREATED)
 def create_household(
@@ -74,7 +72,6 @@ def create_household(
     db.add(hh)
     db.flush()
 
-    # Creator is automatically added as ADMIN
     db.add(HouseholdMember(
         household_id=hh.guid,
         user_id=current_user.guid,
@@ -85,7 +82,6 @@ def create_household(
     return hh
 
 
-# ── GET /households — list households the current user belongs to ─────────────
 
 @router.get("", response_model=list[HouseholdOut])
 def list_my_households(
@@ -100,7 +96,6 @@ def list_my_households(
     return [m.household for m in memberships]
 
 
-# ── GET /households/{id} — get one household ──────────────────────────────────
 
 @router.get("/{household_id}", response_model=HouseholdOut)
 def get_household(
@@ -109,12 +104,10 @@ def get_household(
     db: Session = Depends(get_db),
 ):
     hh = _get_household_or_404(household_id, db)
-    # Must be a member to view
     _get_membership_or_404(household_id, current_user.guid, db)
     return hh
 
 
-# ── GET /households/{id}/members — list members ───────────────────────────────
 
 @router.get("/{household_id}/members", response_model=list[MemberOut])
 def list_members(
@@ -129,7 +122,6 @@ def list_members(
     return [_member_out(m) for m in members]
 
 
-# ── POST /households/{id}/members — add a member (ADMIN only) ────────────────
 
 @router.post(
     "/{household_id}/members",
@@ -145,7 +137,6 @@ def add_member(
     _get_household_or_404(household_id, db)
     _require_admin(household_id, current_user, db)
 
-    # Verify the target user exists
     target = db.get(User, body.user_id)
     if not target:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
@@ -168,7 +159,6 @@ def add_member(
     return _member_out(member)
 
 
-# ── PATCH /households/{id}/members/{user_id} — change role (ADMIN only) ───────
 
 @router.patch("/{household_id}/members/{user_id}", response_model=MemberOut)
 def update_member_role(
@@ -188,7 +178,6 @@ def update_member_role(
     return _member_out(member)
 
 
-# ── DELETE /households/{id}/members/{user_id} — remove member (ADMIN only) ───
 
 @router.delete("/{household_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_member(

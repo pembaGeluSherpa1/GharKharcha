@@ -21,7 +21,6 @@ class CategoryKeyword(Base):
     id:          Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     category_id: Mapped[int] = mapped_column(Integer, ForeignKey("category.id", ondelete="CASCADE"), nullable=False)
     keyword:     Mapped[str] = mapped_column(String(100), nullable=False)
-    lang_script: Mapped[str] = mapped_column(String(20),  nullable=False, default="ROMAN")
 
     __table_args__ = (
         UniqueConstraint("category_id", "keyword", name="uq_category_keyword"),

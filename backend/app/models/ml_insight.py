@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
 from app.models.types import UUID
-from app.models.expense import ExpensePK  # portable BIGSERIAL id (BigInteger on PG)
+from app.models.expense import ExpensePK
 
 VALID_INSIGHT_TYPES = (
     "BUDGET_WARNING",
@@ -38,4 +38,4 @@ class MLInsight(Base):
                       )
     generated_at:     Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
 
-    category: Mapped["Category"] = relationship("Category")  # type: ignore[name-defined]
+    category: Mapped["Category"] = relationship("Category")

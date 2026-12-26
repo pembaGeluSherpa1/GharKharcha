@@ -23,18 +23,15 @@ from pathlib import Path
 
 from app.core.config import settings
 
-# Version tags recorded on every ml_insights row.
 PKL_VERSION     = "rf-pkl-v1"
 FALLBACK_VERSION = "rf-fallback-avg-v1"
 
-# Minimum months of history needed to build lag_1..lag_3 features.
 MIN_HISTORY_MONTHS = 3
 
-SPIKE_FACTOR = 1.5          # predicted > 1.5 × trailing average → spike
-HIGH_CATEGORY_SHARE = 0.40  # category > 40 % of predicted total → dominant
+SPIKE_FACTOR = 1.5
+HIGH_CATEGORY_SHARE = 0.40
 
 
-# ── Artifact loading ──────────────────────────────────────────────────────────
 
 @lru_cache(maxsize=4)
 def load_artifact(model_path: str):
@@ -74,7 +71,6 @@ def artifact_path() -> str:
     return settings.MODEL_PATH
 
 
-# ── Monthly aggregation ────────────────────────────────────────────────────────
 
 def aggregate_monthly(rows) -> dict[tuple[int, int], float]:
     """
@@ -94,7 +90,6 @@ def trailing_average(monthly: dict[tuple[int, int], float]) -> float:
     return sum(vals) / len(vals) if vals else 0.0
 
 
-# ── Feature construction (aligned to the artifact) ────────────────────────────
 
 def build_feature_vector(
     monthly: dict[tuple[int, int], float],
@@ -143,7 +138,6 @@ def build_feature_vector(
     return [float(available.get(name, 0.0)) for name in feature_cols]
 
 
-# ── Prediction (artifact with deterministic fallback) ──────────────────────────
 
 def predict_amount(
     monthly: dict[tuple[int, int], float],
@@ -167,17 +161,14 @@ def predict_amount(
             value = float(model.predict([row])[0])
             return max(0.0, value), PKL_VERSION
         except Exception:
-            pass  # fall through to baseline
+            pass
 
-    # ── Deterministic baseline ───────────────────────────────────────────────
     avg = trailing_average(monthly)
     if avg > 0:
         return avg, FALLBACK_VERSION
-    # Cold start: no history — assume spending lands on the budget.
     return max(0.0, budget_total), FALLBACK_VERSION
 
 
-# ── Insight rule mapper ──────────────────────────────────────────────────────
 
 def classify_insight_type(
     predicted: float,
@@ -209,7 +200,6 @@ def build_insight_messages(
     """
     rows: list[dict] = []
 
-    # ── Overall (category_id = NULL) ─────────────────────────────────────────
     overall_type = classify_insight_type(predicted_total, overall_budget, historical_mean)
     if overall_budget is not None:
         message = (
@@ -229,7 +219,6 @@ def build_insight_messages(
         "model_version":    model_version,
     })
 
-    # ── Per category ──────────────────────────────────────────────────────────
     for cat_id, cat_predicted in category_predictions.items():
         cat_budget = category_budgets.get(cat_id)
 
@@ -252,7 +241,7 @@ def build_insight_messages(
                 f"({share:.0%} of Rs. {predicted_total:,.0f})."
             )
         else:
-            continue  # nothing notable about this category
+            continue
 
         rows.append({
             "insight_type":     cat_type,

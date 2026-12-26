@@ -19,7 +19,7 @@ class Household(Base):
     members: Mapped[list["HouseholdMember"]] = relationship(
         "HouseholdMember", back_populates="household", cascade="all, delete-orphan"
     )
-    creator: Mapped["User"] = relationship("User", foreign_keys=[created_by_id])  # type: ignore[name-defined]
+    creator: Mapped["User"] = relationship("User", foreign_keys=[created_by_id])
 
 
 class HouseholdMember(Base):
@@ -36,4 +36,4 @@ class HouseholdMember(Base):
     )
 
     household: Mapped["Household"] = relationship("Household", back_populates="members")
-    user:      Mapped["User"]      = relationship("User", foreign_keys=[user_id])  # type: ignore[name-defined]
+    user:      Mapped["User"]      = relationship("User", foreign_keys=[user_id])

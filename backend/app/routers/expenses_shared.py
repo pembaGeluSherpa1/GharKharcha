@@ -20,7 +20,6 @@ from app.schemas.expense import (
 router = APIRouter(prefix="/households", tags=["expenses"])
 
 
-# ── Private helpers ────────────────────────────────────────────────────────────
 
 def _require_member(household_id: uuid.UUID, current_user: User, db: Session) -> None:
     """
@@ -54,7 +53,6 @@ def _get_shared_expense_or_404(
     return expense
 
 
-# ── POST /households/{household_id}/expenses ──────────────────────────────────
 
 @router.post(
     "/{household_id}/expenses",
@@ -93,7 +91,6 @@ def create_shared_expense(
     return expense
 
 
-# ── GET /households/{household_id}/expenses ───────────────────────────────────
 
 @router.get("/{household_id}/expenses", response_model=list[SharedExpenseOut])
 def list_shared_expenses(
@@ -123,7 +120,6 @@ def list_shared_expenses(
     return q.order_by(Expense.expense_date.desc(), Expense.id.desc()).offset(offset).limit(limit).all()
 
 
-# ── GET /households/{household_id}/expenses/{expense_id} ──────────────────────
 
 @router.get("/{household_id}/expenses/{expense_id}", response_model=SharedExpenseOut)
 def get_shared_expense(
@@ -135,7 +131,6 @@ def get_shared_expense(
     return _get_shared_expense_or_404(household_id, expense_id, current_user, db)
 
 
-# ── PATCH /households/{household_id}/expenses/{expense_id} ─────────────────────
 
 @router.patch("/{household_id}/expenses/{expense_id}", response_model=SharedExpenseOut)
 def update_shared_expense(
@@ -161,7 +156,6 @@ def update_shared_expense(
     return expense
 
 
-# ── DELETE /households/{household_id}/expenses/{expense_id} ───────────────────
 
 @router.delete(
     "/{household_id}/expenses/{expense_id}",

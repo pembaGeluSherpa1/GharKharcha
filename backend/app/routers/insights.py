@@ -20,7 +20,6 @@ from app.services import forecasting
 router = APIRouter(tags=["insights"])
 
 
-# ── Shared internals ──────────────────────────────────────────────────────────
 
 def _last_day(first: date) -> date:
     if first.month == 12:
@@ -111,7 +110,6 @@ def _run_forecast(
     )
     historical_mean = forecasting.trailing_average(monthly)
 
-    # Category-wise predictions
     cat_rows = _category_scoped_rows(db, scope=scope, user_guid=user_guid, household_id=household_id)
     cat_monthly: dict[int, dict[tuple[int, int], float]] = {}
     for category_id, expense_date, amount in cat_rows:
@@ -168,7 +166,6 @@ def _run_forecast(
     )
 
 
-# ── Personal endpoints ────────────────────────────────────────────────────────
 
 @router.post("/insights/forecast/personal", response_model=ForecastResult,
              status_code=status.HTTP_201_CREATED)
@@ -207,7 +204,6 @@ def list_personal_insights(
     return q.order_by(MLInsight.generated_at.desc()).offset(offset).limit(limit).all()
 
 
-# ── Shared household endpoints ────────────────────────────────────────────────
 
 def _require_member(household_id: uuid.UUID, current_user: User, db: Session) -> None:
     if not db.get(Household, household_id):

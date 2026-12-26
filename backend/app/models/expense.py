@@ -10,8 +10,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.session import Base
 from app.models.types import UUID
 
-# SQLite only auto-increments INTEGER PRIMARY KEY (rowid alias);
-# PostgreSQL uses BIGSERIAL. Render BIGINT on PG, INTEGER on SQLite.
 ExpensePK = BigInteger().with_variant(Integer, "sqlite")
 
 
@@ -31,5 +29,5 @@ class Expense(Base):
     category_id:  Mapped[int]        = mapped_column(Integer, ForeignKey("category.id"), nullable=False)
     created_at:   Mapped[datetime]   = mapped_column(nullable=False, server_default=func.now())
 
-    user:     Mapped["User"]     = relationship("User",     foreign_keys=[user_id])      # type: ignore[name-defined]
-    category: Mapped["Category"] = relationship("Category", foreign_keys=[category_id])  # type: ignore[name-defined]
+    user:     Mapped["User"]     = relationship("User",     foreign_keys=[user_id])
+    category: Mapped["Category"] = relationship("Category", foreign_keys=[category_id])

@@ -46,10 +46,6 @@ class ExpenditurePredictor:
         )
         self._is_trained = False
 
-    # ── Feature engineering ───────────────────────────────────────────────────
-    # Raw expenses → monthly totals → time-series feature vectors.
-    # Features for month t: [year, month, lag1, lag2, lag3, rolling_mean, rolling_std]
-    # Target: total spend in month t
 
     @staticmethod
     def _aggregate(rows: list[dict]) -> dict[tuple[int, int], float]:
@@ -66,7 +62,6 @@ class ExpenditurePredictor:
         months  = sorted(monthly)
         amounts = [monthly[m] for m in months]
 
-        # Need at least 4 months: 3 lags + 1 target
         if len(months) < 4:
             return [], []
 
@@ -96,7 +91,6 @@ class ExpenditurePredictor:
         std    = math.sqrt(sum((v - mean) ** 2 for v in window) / 3)
         return [target.year, target.month, l1, l2, l3, mean, std]
 
-    # ── Training ──────────────────────────────────────────────────────────────
 
     def train(self, expense_rows: list[dict[str, Any]]) -> None:
         monthly = self._aggregate(expense_rows)
@@ -106,7 +100,6 @@ class ExpenditurePredictor:
         self._model.fit(X, y)
         self._is_trained = True
 
-    # ── Prediction ────────────────────────────────────────────────────────────
 
     def predict_next_month(
         self,
@@ -122,7 +115,6 @@ class ExpenditurePredictor:
         result = self._model.predict([fv])
         return max(0.0, float(result[0]))
 
-    # ── Insight generation ────────────────────────────────────────────────────
 
     def generate_insights(
         self,
@@ -138,7 +130,6 @@ class ExpenditurePredictor:
 
         predicted_total = self.predict_next_month(expense_rows, target_month)
 
-        # Per-category predictions using separate single-category predictors
         cat_ids = {r["category_id"] for r in expense_rows if r.get("category_id")}
         cat_preds: dict[int, float] = {}
         for cid in cat_ids:
@@ -151,7 +142,6 @@ class ExpenditurePredictor:
             p.train(cat_rows)
             cat_preds[cid] = p.predict_next_month(cat_rows, target_month)
 
-        # Historical baseline
         monthly          = self._aggregate(expense_rows)
         historical_mean  = sum(monthly.values()) / len(monthly) if monthly else 0.0
 
@@ -161,17 +151,14 @@ class ExpenditurePredictor:
 
         insights = []
 
-        # Overall budget check
         ob = budget_map.get(None)
         if ob is not None:
             itype = BUDGET_WARNING if predicted_total > ob else BUDGET_WITHIN_LIMIT
             insights.append(_insight(itype, period_start, period_end, self.MODEL_VERSION, None, predicted_total))
 
-        # Spending spike check
         if historical_mean > 0 and predicted_total > historical_mean * SPIKE_FACTOR:
             insights.append(_insight(SPENDING_SPIKE, period_start, period_end, self.MODEL_VERSION, None, predicted_total))
 
-        # Per-category checks
         for cid, cp in cat_preds.items():
             if budget_map.get(cid) and cp > budget_map[cid]:
                 insights.append(_insight(BUDGET_WARNING, period_start, period_end, self.MODEL_VERSION, cid, cp))

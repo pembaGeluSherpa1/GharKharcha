@@ -20,4 +20,4 @@ class User(Base):
                        ForeignKey("address.id", ondelete="SET NULL"), nullable=True
                    )
 
-    address: Mapped["Address"] = relationship("Address", lazy="joined")  # type: ignore[name-defined]
+    address: Mapped["Address"] = relationship("Address", lazy="joined")

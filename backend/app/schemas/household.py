@@ -5,7 +5,6 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-# ── Household ─────────────────────────────────────────────────────────────────
 
 class HouseholdIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
@@ -20,13 +19,12 @@ class HouseholdOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# ── Member ────────────────────────────────────────────────────────────────────
 
 class MemberOut(BaseModel):
     user_id:     uuid.UUID
     member_role: str
     joined_at:   datetime
-    name:        str        # denormalised from users.name for convenience
+    name:        str
     email:       str
 
     model_config = {"from_attributes": True}

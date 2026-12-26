@@ -23,4 +23,4 @@ class Budget(Base):
                   )
     category_id:  Mapped[int]         = mapped_column(Integer, ForeignKey("category.id"), nullable=False)
 
-    category: Mapped["Category"] = relationship("Category")  # type: ignore[name-defined]
+    category: Mapped["Category"] = relationship("Category")

@@ -5,7 +5,6 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
-# ── Category ──────────────────────────────────────────────────────────────────
 
 class CategoryOut(BaseModel):
     id:   int
@@ -14,7 +13,6 @@ class CategoryOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
-# ── Expense input ─────────────────────────────────────────────────────────────
 
 class PersonalExpenseIn(BaseModel):
     amount:       float = Field(gt=0, description="Must be greater than 0")
@@ -46,7 +44,6 @@ class PersonalExpenseUpdate(BaseModel):
         return v
 
 
-# ── Expense output ────────────────────────────────────────────────────────────
 
 class PersonalExpenseOut(BaseModel):
     id:           int
@@ -58,13 +55,12 @@ class PersonalExpenseOut(BaseModel):
     category_id:  int
     category:     CategoryOut
     user_id:      uuid.UUID
-    household_id: None          # always null for personal
+    household_id: None
     created_at:   datetime
 
     model_config = {"from_attributes": True}
 
 
-# ── Shared household expense schemas ──────────────────────────────────────────
 
 class UserBrief(BaseModel):
     guid:  uuid.UUID
@@ -130,7 +126,7 @@ class SharedExpenseOut(BaseModel):
     category:     CategoryOut
     user_id:      uuid.UUID
     user:         UserBrief
-    household_id: uuid.UUID   # always set for shared
+    household_id: uuid.UUID
     created_at:   datetime
 
     model_config = {"from_attributes": True}

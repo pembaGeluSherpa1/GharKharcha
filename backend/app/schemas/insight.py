@@ -6,12 +6,9 @@ from pydantic import BaseModel, Field, model_validator
 from app.schemas.expense import CategoryOut
 
 
-# ── Forecast request ──────────────────────────────────────────────────────────
 
 class ForecastRequest(BaseModel):
-    # First day of the month to predict, e.g. 2026-12-01.
     period_start: date
-    # Optional explicit end; defaults to the last day of period_start's month.
     period_end:   date | None = None
 
     @model_validator(mode="after")
@@ -21,7 +18,6 @@ class ForecastRequest(BaseModel):
         return self
 
 
-# ── Insight rows ──────────────────────────────────────────────────────────────
 
 class InsightOut(BaseModel):
     id:               int
@@ -45,6 +41,6 @@ class ForecastResult(BaseModel):
     scope:            str
     period_start:     date
     period_end:       date
-    model_version:    str                       # dominant version used
+    model_version:    str
     predicted_total:  float = Field(ge=0)
     insights:         list[InsightOut]
